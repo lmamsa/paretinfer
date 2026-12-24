@@ -85,9 +85,11 @@ def main():
     golds = [extract_answer(r["answer"]) for r in ds]
 
     t0 = time.time()
+    engine = "vllm"
     try:
         completions = run_vllm(args.model, args.quant, args.n_samples, prompts)
     except ImportError:
+        engine = "hf_fallback"
         completions = run_hf(args.model, args.quant, args.n_samples, prompts)
     elapsed = time.time() - t0
 
@@ -101,7 +103,7 @@ def main():
 
     acc = correct / len(ds)
     n_tokens_est = sum(len(c.split()) for comps in completions for c in comps) * 1.3
-    print(f"model={args.model} quant={args.quant} n={args.n_samples}")
+    print(f"model={args.model} quant={args.quant} n={args.n_samples} engine={engine}")
     print(f"GSM8K accuracy (majority vote): {acc:.4f}  ({correct}/{len(ds)})")
     print(f"wall time: {elapsed:.1f}s  ~{n_tokens_est / elapsed:.1f} tok/s (est)")
 
@@ -114,6 +116,7 @@ def main():
         "quant": args.quant,
         "n_samples": args.n_samples,
         "hardware": args.hardware,
+        "engine": engine,
         "accuracy": acc,
         "elapsed_s": elapsed,
     }).to_csv(args.out, index=False)
