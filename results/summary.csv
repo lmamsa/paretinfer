@@ -1,0 +1,4 @@
+model,quant,strategy,hardware,accuracy,n_problems,cost_per_1k
+Qwen/Qwen2.5-1.5B-Instruct,int8,majority_vote@8,t4,0.76,200,0.1151
+Qwen/Qwen2.5-1.5B-Instruct,fp16,majority_vote@8,t4,0.75,200,0.1157
+Qwen/Qwen2.5-1.5B-Instruct-AWQ,awq,majority_vote@8,t4,0.72,200,0.1358
