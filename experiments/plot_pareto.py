@@ -32,6 +32,32 @@ def load_rates(path):
     return DEFAULT_RATES
 
 
+def load_runs(results_dir: str) -> pd.DataFrame:
+    """One row per result CSV. run_gsm8k.py writes per-question rows, so
+    aggregate: accuracy = mean(correct), elapsed = total wall time,
+    strategy derived from n_samples."""
+    runs = []
+    for csv in sorted(glob.glob(os.path.join(results_dir, "*.csv"))):
+        base = os.path.basename(csv)
+        if base == "summary.csv":
+            continue
+        df = pd.read_csv(csv)
+        if df.empty or "correct" not in df.columns:
+            continue
+        n_samples = int(df["n_samples"].iloc[0]) if "n_samples" in df.columns else 1
+        runs.append({
+            "source": base,
+            "model": df["model"].iloc[0],
+            "quant": df["quant"].iloc[0],
+            "strategy": f"majority_vote@{n_samples}" if n_samples > 1 else "greedy",
+            "hardware": df["hardware"].iloc[0] if "hardware" in df.columns else "t4",
+            "accuracy": df["correct"].mean(),
+            "n_problems": len(df),
+            "elapsed_s": df["elapsed_s"].iloc[0],
+        })
+    return pd.DataFrame(runs)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results-dir", default="results")
@@ -40,23 +66,16 @@ def main():
     args = ap.parse_args()
 
     rates = load_rates(args.rate_card)
-    frames = []
-    for csv in glob.glob(os.path.join(args.results_dir, "*.csv")):
-        df = pd.read_csv(csv)
-        df["source"] = os.path.basename(csv)
-        frames.append(df)
-    if not frames:
-        raise SystemExit(f"no CSVs found in {args.results_dir} — run experiments first")
-    data = pd.concat(frames, ignore_index=True)
+    data = load_runs(args.results_dir)
+    if data.empty:
+        raise SystemExit(f"no result CSVs found in {args.results_dir} — run experiments first")
 
     # cost per 1000 problems = (elapsed_s / n_problems) * 1000 * rate_per_hr / 3600
-    data["n_problems"] = data.get("n_problems", len(data) // max(data.groupby("source").size().max(), 1))
-    hw = data.get("hardware", "t4")
     data["cost_per_1k"] = (data["elapsed_s"] / data["n_problems"]) * 1000 * \
-        hw.map(rates).fillna(rates["t4"]) / 3600
+        data["hardware"].map(rates).fillna(rates["t4"]) / 3600
 
     fig, ax = plt.subplots(figsize=(9, 6))
-    for (model, quant, strat), grp in data.groupby(["model", "quant", "strategy"], dropna=False):
+    for (model, quant, strat), grp in data.groupby(["model", "quant", "strategy"]):
         label = f"{model.split('/')[-1]} · {quant} · {strat}"
         ax.scatter(grp["cost_per_1k"], grp["accuracy"], s=45, alpha=0.8, label=label)
     ax.set_xscale("log")
@@ -70,8 +89,9 @@ def main():
     print(f"saved -> {args.out}")
 
     # also dump the clean summary table for the README
-    summary = data.groupby(["model", "quant", "strategy"]).agg(
+    summary = data.groupby(["model", "quant", "strategy", "hardware"]).agg(
         accuracy=("accuracy", "mean"),
+        n_problems=("n_problems", "first"),
         cost_per_1k=("cost_per_1k", "mean"),
     ).round(4).sort_values("accuracy", ascending=False)
     summary.to_csv(os.path.join(args.results_dir, "summary.csv"))

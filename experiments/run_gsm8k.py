@@ -76,6 +76,8 @@ def main():
     ap.add_argument("--n-samples", type=int, default=8)
     ap.add_argument("--limit", type=int, default=200)
     ap.add_argument("--out", default="results/gsm8k.csv")
+    ap.add_argument("--hardware", default="t4",
+                    help="rate-card key for the cost axis: t4, tpu_v5e_8, a100, h100")
     args = ap.parse_args()
 
     ds = load_dataset("openai/gsm8k", "main", split="test").select(range(args.limit))
@@ -111,6 +113,7 @@ def main():
         "model": args.model,
         "quant": args.quant,
         "n_samples": args.n_samples,
+        "hardware": args.hardware,
         "accuracy": acc,
         "elapsed_s": elapsed,
     }).to_csv(args.out, index=False)
