@@ -1,0 +1,59 @@
+# ParetoInfer experiment configs
+# Each entry = one cell in the experimental matrix.
+
+models:
+  - id: Qwen/Qwen2.5-1.5B
+    tier: small
+  - id: Qwen/Qwen2.5-3B
+    tier: small
+  - id: Qwen/Qwen2.5-7B
+    tier: mid          # 4-bit only on T4
+  - id: meta-llama/Llama-3.2-1B
+    tier: small
+  - id: meta-llama/Llama-3.2-3B
+    tier: small
+  - id: microsoft/Phi-3-mini-4k-instruct
+    tier: mid
+  - id: HuggingFaceTB/SmolLM2-1.7B
+    tier: small
+
+quantizations:
+  - fp16
+  - int8          # bitsandbytes
+  - awq           # 4-bit activation-aware
+  - gptq          # 4-bit
+  - gguf_q4_k_m   # llama.cpp, consumer-laptop arm
+
+test_time_strategies:
+  - name: greedy
+    n_samples: 1
+  - name: majority_vote
+    n_samples: [4, 8, 16]
+    temperature: 0.7
+  - name: best_of_n
+    reward: answer_checker   # GSM8K: numeric extract + verify; HumanEval: run unit tests
+    n_samples: [4, 10]
+
+benchmarks:
+  gsm8k:
+    split: test
+    subset: 500        # full test for final runs
+    max_new_tokens: 512
+  math500:
+    source: HendrycksMATH
+    subset: levels_3_5
+    max_new_tokens: 1024
+  humaneval:
+    split: completions
+    n_samples: 10
+    reward: unit_tests
+
+hardware:
+  - name: t4_kaggle
+    vram_gb: 16
+  - name: tpu_v5e_8
+    via: colab
+  - name: a100_80gb        # planned, credit-funded
+    planned: true
+  - name: h100             # planned, credit-funded
+    planned: true

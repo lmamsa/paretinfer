@@ -1,0 +1,10 @@
+torch>=2.3
+transformers>=4.43
+datasets>=2.20
+accelerate>=0.31
+vllm>=0.5.4
+bitsandbytes>=0.43
+autoawq>=0.2.6
+optimum>=1.21
+matplotlib
+pandas
