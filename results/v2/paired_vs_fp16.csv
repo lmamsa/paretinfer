@@ -1,0 +1,3 @@
+model,quant,fp16_only_correct,quant_only_correct,acc_delta_pp,mcnemar_p
+Qwen/Qwen2.5-1.5B-Instruct,awq,126,18,-21.60000000000001,4.805333360980344e-19
+Qwen/Qwen2.5-3B-Instruct,awq,178,10,-33.599999999999994,3.986149093774885e-34
