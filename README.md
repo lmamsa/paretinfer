@@ -91,6 +91,8 @@ statistically indistinguishable from fp16 (p=0.33).
 
 **Paper:** [`paper/paretinfer.md`](paper/paretinfer.md) · [`paper/paretinfer.pdf`](paper/paretinfer.pdf)
 
+**Live leaderboard:** https://huggingface.co/spaces/lmamsa/paretinfer-leaderboard
+
 ![Pareto frontier](results/v2/pareto_v2.png)
 
 > **v1 results are superseded.** The v1 "int8 76.0%" row was invalid (the runner
