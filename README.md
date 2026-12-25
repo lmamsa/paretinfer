@@ -72,7 +72,24 @@ Llama-3.2-3B AWQ scores 0.820 mv@8 while Qwen AWQ collapses at 1.5B, 3B and 7B
 1.5B. Greedy decoding confirms the collapse is not a voting artifact, and a greedy
 diagnostic (`results/v2_supp/diagnostic_greedy.txt`) shows the collapsed Qwen
 checkpoints emit a wrong `#### answer` *before* reasoning, while fp16 reasons first.
-MATH-500 is next; the paper draft will land in `paper/`.
+### MATH-500 (25 Dec 2026) — majority@8, n=250, single T4, vLLM 0.36.0
+
+Per-question data: `results/math500/`. Extraction failures/truncations affect
+9–20% of samples; absolute numbers are lower bounds under this protocol.
+
+| Model | Quant | MATH-500 mv@8 | 95% CI | mv@1 | pass@8 | $/1k |
+|---|---|---|---|---|---|---|
+| Qwen2.5-3B-Instruct | fp16 | **0.688** | [0.628, 0.742] | 0.608 | 0.784 | 0.462 |
+| Qwen2.5-3B-Instruct | GPTQ-Int4 | 0.664 | [0.603, 0.720] | 0.560 | 0.760 | 0.438 |
+| Qwen2.5-3B-Instruct | AWQ-4bit | 0.636 | [0.575, 0.693] | 0.540 | 0.756 | 0.439 |
+| Qwen2.5-1.5B-Instruct | fp16 | 0.572 | [0.510, 0.632] | 0.416 | 0.704 | 0.319 |
+| Qwen2.5-1.5B-Instruct | AWQ-4bit | 0.488 | [0.427, 0.550] | 0.344 | 0.652 | 0.304 |
+
+AWQ penalty here is −8.4pp (1.5B, McNemar p=0.0038) / −5.2pp (3B, p=0.029), vs
+−21.6/−33.6pp on GSM8K — the collapse is benchmark/format-dependent. GPTQ 3B is
+statistically indistinguishable from fp16 (p=0.33).
+
+**Paper:** [`paper/paretinfer.md`](paper/paretinfer.md) · [`paper/paretinfer.pdf`](paper/paretinfer.pdf)
 
 ![Pareto frontier](results/v2/pareto_v2.png)
 
