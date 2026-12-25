@@ -1,0 +1,32 @@
+{
+  "benchmark": "MATH-500",
+  "model": "Qwen/Qwen2.5-3B-Instruct-GPTQ-Int4",
+  "quant": "gptq",
+  "engine": "vllm",
+  "strategy": "majority_vote@8",
+  "hardware": "t4",
+  "n_problems": 250,
+  "n_samples": 8,
+  "seed": 42,
+  "temperature": 0.7,
+  "accuracy": 0.664,
+  "mv_at_1": 0.56,
+  "mv_at_4": 0.64,
+  "mv_at_8": 0.664,
+  "pass_at_n": 0.76,
+  "load_s": 102.76927852630615,
+  "gen_s": 1127.4596495628357,
+  "completion_tokens": 1131836,
+  "completion_tok_per_s": 1003.8816027153266,
+  "cost_per_1k_gen_usd": 0.4384565303855472,
+  "truncated_completions": 179,
+  "extraction_failures": 177,
+  "gpu": "Tesla T4",
+  "versions": {
+    "python": "3.13.16",
+    "vllm": "0.36.0",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "out_csv": "results_math500/math500_qwen2.5-3b-gptq_mv8.csv"
+}

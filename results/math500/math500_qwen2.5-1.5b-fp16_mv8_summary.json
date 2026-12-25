@@ -1,0 +1,32 @@
+{
+  "benchmark": "MATH-500",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "quant": "fp16",
+  "engine": "vllm",
+  "strategy": "majority_vote@8",
+  "hardware": "t4",
+  "n_problems": 250,
+  "n_samples": 8,
+  "seed": 42,
+  "temperature": 0.7,
+  "accuracy": 0.572,
+  "mv_at_1": 0.416,
+  "mv_at_4": 0.516,
+  "mv_at_8": 0.572,
+  "pass_at_n": 0.704,
+  "load_s": 108.41313576698303,
+  "gen_s": 819.0433328151703,
+  "completion_tokens": 1097476,
+  "completion_tok_per_s": 1339.9486401138465,
+  "cost_per_1k_gen_usd": 0.31851685165034394,
+  "truncated_completions": 223,
+  "extraction_failures": 277,
+  "gpu": "Tesla T4",
+  "versions": {
+    "python": "3.13.16",
+    "vllm": "0.36.0",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "out_csv": "results_math500/math500_qwen2.5-1.5b-fp16_mv8.csv"
+}
