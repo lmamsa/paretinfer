@@ -25,11 +25,34 @@ Datacenter-scale runs (A100/H100, 7B–13B) planned with research compute credit
 
 ## Results
 
-*Pareto plot coming with the first full sweep — accuracy vs. $/1000 problems per (model, quant, strategy, hardware) combination.*
+### v2 corrected rerun (25 Dec 2026) — GSM8K, majority@8, n=500, single NVIDIA T4, vLLM, chat template, temp 0.7, seed 42
 
-| Model | Quant | Strategy | Hardware | GSM8K acc | tok/s | VRAM (GB) | $/1k problems |
+Cost assumes $0.35/hr per T4, generation time only. Per-question data: `results/v2/`.
+
+| Model | Quant | GSM8K mv@8 | 95% CI | mv@1 | pass@8 | tok/s | $/1k problems |
 |---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | — |
+| Qwen2.5-3B-Instruct | fp16 | **0.888** | [0.857, 0.913] | 0.804 | 0.948 | 1466 | 0.163 |
+| Qwen2.5-3B-Instruct | GPTQ-Int4 | **0.852** | [0.818, 0.880] | 0.790 | 0.946 | 1521 | 0.140 |
+| Qwen2.5-1.5B-Instruct | fp16 | **0.788** | [0.750, 0.822] | 0.672 | 0.912 | 2291 | 0.094 |
+| Qwen2.5-1.5B-Instruct | AWQ-4bit | 0.572 | [0.528, 0.615] | 0.390 | 0.820 | 2243 | 0.057 |
+| Qwen2.5-3B-Instruct | AWQ-4bit | 0.552 | [0.508, 0.595] | 0.440 | 0.848 | 1526 | 0.131 |
+| SmolLM2-1.7B-Instruct | fp16 | 0.486 | [0.442, 0.530] | 0.278 | 0.724 | 629 | 0.297 |
+| Qwen2.5-1.5B-Instruct | GPTQ-Int4 | 0.218 | [0.184, 0.256] | 0.174 | 0.594 | 2277 | 0.062 |
+
+**Key finding:** the 4-bit quantization penalty is a method x scale interaction, not a
+uniform tax. AWQ collapses at both 1.5B (-21.6pp, paired McNemar p~5e-19) and 3B
+(-33.6pp, p~4e-34); GPTQ collapses at 1.5B (-57.0pp) but is nearly free at 3B
+(-3.6pp) while being cheaper per 1k problems than fp16. Greedy baselines and a
+second-seed replication confirm the pattern (1.5B greedy: fp16 0.692, AWQ 0.244,
+GPTQ 0.116; seed-123 mv@8: 1.5B fp16 0.782, AWQ 0.544). Supplementary arms
+(7B, Llama-3.2-3B AWQ) and MATH-500 are running; the paper draft will land in
+`paper/`.
+
+![Pareto frontier](results/v2/pareto_v2.png)
+
+> **v1 results are superseded.** The v1 "int8 76.0%" row was invalid (the runner
+> ignored `--quant int8` and re-ran fp16); v1 also used raw completion prompts for
+> instruct models and muddy timing. See `results/v1_invalid/README.md`.
 
 ## Reproduce
 
@@ -37,7 +60,7 @@ Datacenter-scale runs (A100/H100, 7B–13B) planned with research compute credit
 pip install -r requirements.txt
 
 # GSM8K majority voting on a T4
-python experiments/run_gsm8k.py --model Qwen/Qwen2.5-1.5B --quant awq --n-samples 8
+python experiments/run_gsm8k.py --model Qwen/Qwen2.5-1.5B-Instruct-AWQ --quant awq --n-problems 500 --n-samples 8 --seed 42
 
 # Quantization sweep (perplexity + throughput + VRAM)
 python experiments/quant_sweep.py --model meta-llama/Llama-3.2-3B --methods fp16,int8,awq
